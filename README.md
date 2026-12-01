@@ -20,19 +20,19 @@ The pad also has D-input mode (`2563:0575`, `Wireless Gamepad`), which macOS can
 Clone this repository, plug in the dongle, and run from the repository folder:
 
 ```bash
-./wake-gamepad.sh
+bash ./wake-gamepad.sh
 ```
 
-The script builds `tools/gip-read` from the included Swift source when needed. Press **HOME** once to wake the pad. If it does not connect, hold **HOME for about 2 seconds** to pair; wait for LED 2 to stay solid. The default listening period is 120 seconds. For more time, run `./wake-gamepad.sh 300`.
+Run the scripts with `bash` as shown above; the published files do not require executable permissions. The script builds `tools/gip-read` from the included Swift source when needed. Press **HOME** once to wake the pad. If it does not connect, hold **HOME for about 2 seconds** to pair; wait for LED 2 to stay solid. The default listening period is 120 seconds. For more time, run `bash ./wake-gamepad.sh 300`.
 
 To confirm macOS sees the pad, run `hidutil list` and look for `045e:028e` / `Xbox360Gamepad`, or open Steam's controller input test. A dongle replug resets its USB wake state, so without automatic wake you may need to run the command again. Pairing between the pad and dongle normally persists.
 
 ## Wake automatically after replug
 
 ```bash
-./manage-auto-wake.sh install
-./manage-auto-wake.sh status
-./manage-auto-wake.sh uninstall
+bash ./manage-auto-wake.sh install
+bash ./manage-auto-wake.sh status
+bash ./manage-auto-wake.sh uninstall
 ```
 
 `install` builds the helper from source, copies it to `~/Library/Application Support/CosmicByteNebula/`, and installs a **per-user LaunchAgent**. While you are logged in, it checks every 15 seconds and wakes the receiver only when it is in the cold `24c6:542a` state. Press HOME if the pad itself is asleep. Logs are written to `~/Library/Logs/CosmicByteNebulaAutoWake.log`. `uninstall` removes the agent and installed copies.
