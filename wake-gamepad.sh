@@ -65,10 +65,20 @@ ok "Dongle found (cold GIP state 24c6:542a — waking it up)."
 # ---- 4. tool present? else build from source ---------------------------------
 if [ ! -x "${TOOL}" ]; then
   warn "Prebuilt tool missing — building from source (takes ~10 s, needs Command Line Tools)..."
-  swiftc -parse-as-library -O -o "${TOOL}" "${TOOL_SRC}" || {
+  built=0
+  for sdk in "$(xcrun --sdk macosx --show-sdk-path)" \
+             /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk; do
+    [ -d "$sdk" ] || continue
+    if CLANG_MODULE_CACHE_PATH="${TMPDIR:-/tmp}/nebula-clang-cache" \
+       swiftc -sdk "$sdk" -parse-as-library -O -o "$TOOL" "$TOOL_SRC"; then
+      built=1
+      break
+    fi
+  done
+  if [ "$built" -ne 1 ]; then
     warn "Build failed. Install Command Line Tools with:  xcode-select --install"
     exit 1
-  }
+  fi
   ok "Built tools/gip-read from source."
 fi
 
